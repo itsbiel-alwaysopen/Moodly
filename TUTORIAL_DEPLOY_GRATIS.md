@@ -177,27 +177,64 @@ return Application::configure(basePath: dirname(__DIR__))
 
 ---
 
-## Step 6: Upload Project ke GitHub
+## Step 6: Upload Manual Project ke GitHub (Plus Daftar File yang Dilarang!)
 
-Pilih salah satu cara yang paling mudah buat kamu:
+Sebelum meng-upload, kamu **WAJIB** tahu file dan folder mana yang **tidak boleh** ikut masuk ke GitHub.
 
-### Cara A: Pakai VS Code (Paling Mudah, Tanpa Ketik Perintah)
-1. Di VS Code, klik ikon **Source Control** (ikon cabang di menu sebelah kiri, atau tekan `Ctrl + Shift + G`).
-2. Jika muncul tombol **Initialize Repository**, klik tombol itu.
-3. Ketik pesan commit di kotak teks atas, misalnya `Siapkan deploy`, lalu klik **Commit** (kalau ada pop-up konfirmasi, klik **Yes**).
-4. Klik tombol **Publish Branch** / **Publish to GitHub**.
-5. Pilih **Publish to GitHub private repository** atau **public repository** (keduanya bisa dipakai di Render).
-6. Tunggu sampai selesai, lalu cek di website [github.com](https://github.com) — pastikan file `.env` **tidak ikut** ter-upload (aman, karena otomatis disembunyikan oleh `.gitignore`).
+### 6.1. Daftar File & Folder yang TIDAK BOLEH Di-upload ke GitHub
 
-### Cara B: Pakai Terminal (Jika Git Sudah Terpasang)
-```bash
-git init
-git add .
-git commit -m "Siapkan deploy Laravel ke Render"
-git branch -M main
-git remote add origin https://github.com/USERNAME_KAMU/moodly-laravel.git
-git push -u origin main
-```
+Jangan pernah meng-upload file/folder berikut ke GitHub (terutama jika repository bersifat Public):
+
+1. **File `.env`** *(SANGAT RAHASIA!)*  
+   Berisi `APP_KEY`, `GEMINI_API_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, dan password database. Jika ter-upload ke GitHub, siapa saja bisa mencuri API Key kamu.  
+   *(Yang boleh di-upload hanya `.env.example`, karena isinya cuma template kosong tanpa rahasia).*
+2. **Folder `vendor/`**  
+   Berisi ribuan file library PHP/Laravel (ukurannya ~67 MB). Jika di-upload manual lewat web GitHub pasti gagal/berat. Nanti Render akan men-download sendiri secara otomatis lewat `Dockerfile`.
+3. **Folder `node_modules/`** *(jika ada)*  
+   Berisi ribuan file library JavaScript/Vite yang ukurannya sangat besar. Nanti otomatis di-install sendiri oleh Render.
+4. **File `database/database.sqlite`**  
+   Ini adalah database lokal di laptop kamu yang berisi data uji coba. Di server nanti kita memakai database cloud Neon, bukan file ini.
+5. **File log & cache lokal di dalam `storage/`**  
+   - `storage/logs/laravel.log` (catatan error lokal di laptop)
+   - File sementara di `storage/framework/cache/`, `storage/framework/sessions/`, dan `storage/framework/views/`  
+   *(Struktur foldernya boleh ikut, tapi isi log/cache-nya jangan).*
+6. **File/folder hasil build & editor lokal**  
+   - `public/build/` dan `public/hot` *(nanti di-build ulang otomatis oleh Render)*
+   - Folder `.git/`, `.vscode/`, `.idea/` *(jika ada)*
+
+---
+
+### 6.2. Cara Upload Manual ke GitHub Lewat Browser (Tanpa Install Git)
+
+Karena di luar `vendor/` project ini hanya berisi sekitar 60–70 file, kamu bisa langsung meng-uploadnya lewat browser GitHub (batas web GitHub adalah 100 file per upload).
+
+#### Langkah Persiapan Folder Bersih (Biar Project Asli Aman)
+1. Buat folder baru sementara di Desktop, misalnya beri nama `moodly-upload`.
+2. Buka folder asli `c:\xampp\htdocs\moodly-laravel` di **Windows File Explorer**.
+3. Di menu atas File Explorer, aktifkan **View -> Show -> Hidden items** *(supaya file yang diawali titik seperti `.dockerignore` dan `.gitignore` terlihat dan ikut ter-copy)*.
+4. Copy **semua isi** folder `moodly-laravel` ke dalam folder `moodly-upload`.
+5. Sekarang buka folder `moodly-upload` di Desktop, lalu **HAPUS** item-item terlarang di bawah ini *(hapusnya di folder `moodly-upload` saja ya, JANGAN di folder `xampp\htdocs`!)*:
+   - Hapus file `.env` *(biarkan `.env.example` tetap ada)*
+   - Hapus folder `vendor`
+   - Hapus folder `node_modules` *(jika ada)*
+   - Hapus file `database\database.sqlite`
+   - Hapus file `storage\logs\laravel.log`
+   - Hapus folder `public\build` atau `public\hot` *(jika ada)*
+
+#### Langkah Upload ke Website GitHub
+1. Buka [github.com](https://github.com) dan login.
+2. Klik ikon **`+`** di pojok kanan atas -> pilih **New repository**.
+3. Isi **Repository name:** `moodly-laravel`.
+4. Pilih **Private** *(disarankan)* atau **Public**, lalu klik **Create repository**.
+5. Di halaman kosong repository baru, cari dan klik tulisan biru **`uploading an existing file`**.
+6. Buka folder `moodly-upload` di Desktop, tekan **`Ctrl + A`** (pilih semua isi di dalam foldernya), lalu **drag & drop** (tarik dan lepaskan) ke kotak upload di browser GitHub.
+7. Tunggu sampai semua file selesai ter-upload di daftar bawah.
+8. Pastikan di daftar upload **tidak ada** `.env` atau `vendor`, dan pastikan **`Dockerfile` serta `.dockerignore` ada**.
+9. Di bagian **Commit changes**, ketik pesan bebas misalnya `Upload project moodly-laravel`, lalu klik tombol hijau **Commit changes**.
+10. Setelah selesai, folder sementara `moodly-upload` di Desktop boleh kamu hapus.
+
+> **Alternatif (Jika nanti sudah install Git / pakai VS Code):**  
+> Kamu juga bisa upload lewat menu **Source Control** di VS Code (`Publish to GitHub`), karena file `.gitignore` otomatis menyembunyikan `.env`, `vendor/`, `node_modules/`, `database.sqlite`, dan `laravel.log`.
 
 ---
 
