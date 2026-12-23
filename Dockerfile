@@ -9,9 +9,7 @@ RUN npm install && npm run build
 FROM serversideup/php:8.3-fpm-nginx AS base
 
 USER root
-RUN install-php-extensions pdo_pgsql pdo_mysql bcmath gd zip \
-    && docker-php-serversideup-set-id www-data 1000:1000 \
-    && docker-php-serversideup-set-file-permissions --owner 1000:1000 --service nginx
+RUN install-php-extensions pdo_pgsql pdo_mysql bcmath gd zip
 
 WORKDIR /var/www/html
 
@@ -28,6 +26,6 @@ RUN mkdir -p storage/framework/cache storage/framework/sessions storage/framewor
 USER www-data
 RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-scripts
 
-# Hugging Face Spaces wajib memakai port 7860
-ENV NGINX_HTTP_PORT=7860
-EXPOSE 7860
+# Render memakai port 10000 secara default
+ENV NGINX_HTTP_PORT=10000
+EXPOSE 10000
